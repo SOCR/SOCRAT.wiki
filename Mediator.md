@@ -22,7 +22,7 @@ pubSub = {
 * "app" broadcasts to all the frontend angular modules. 
 
 ### Lets consider an example
-> For example, on the sidebar controller the user chooses to generate data through simulation. Now we want the frontend to show a message asking the user to wait. Meanwhile the same message has to be heard by the `core` to start processing.
+> For example, on the sidebar controller the user chooses to generate data through simulation. Now we want the frontend to show a notification asking the user to wait, so the message is passed to the frontend logic. Meanwhile the same message has to be heard by the `core` to start required processing.
 
 > Now we can achieve this my sending 2 messages. But as the complexity of the application increases, this is not a scalable solution. Hence the `messageScope`.
 
