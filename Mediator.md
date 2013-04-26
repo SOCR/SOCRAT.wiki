@@ -28,8 +28,8 @@ pubSub = {
 
 ```javascript
 
-var sub1 = pubSub.subscribe("request for generate simulated data",generate(),Generator,"core"),
-sub2 = pubSub.subscribe("request for generate simulated data",updateView(),Controller,"module");
+var sub1 = pubSub.subscribe("request for generate simulated data",generate,Generator,"core"),
+sub2 = pubSub.subscribe("request for generate simulated data",updateView,Controller,"module");
 
 //somewhere else in the code
 $("#button").on("click",function(){
