@@ -1,0 +1,4 @@
+AngularJS has an built-in error handler service called as the [$exceptionHandler](http://docs.angularjs.org/api/ng.$exceptionHandler). The default implementation simply delegates to $log.error which logs it into the browser console.
+It is possible to just [override this service](http://stackoverflow.com/questions/13595469/how-to-override-exceptionhandler-implementation) with custom definition of the $exceptionHandler.
+
+We plan to use the [$q](http://docs.angularjs.org/api/ng.$q) service to introduce asynchronous error handling to manage recovery steps in case of an error. If the user needs to be notified of the error, then the error message shall be passed to the frontend through the ErrorMngr module.
