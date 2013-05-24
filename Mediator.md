@@ -4,19 +4,30 @@ All the implementations have more or less the same underlying concept. They have
 
 After studying the all the implementations and accounting for our project requirements, we decided to modify vanilla js implementation with some features of [pubSubJs](https://github.com/mroderick/PubSubJS).
 
-In our project, we need certain messages to be heard within the frontend and certain messages to be heard by everyone ( frontend and backend). So , we decided to introduce `message scope`.
+In our project, we need certain messages to be heard within the frontend scope and certain messages to be heard by everyone ( frontend and backend). So , we decided to introduce `message scope`.
 
 ```javascript
 pubSub = {
-   publish: function(message,data,messageScope,callback){
+   publish: function({
+              msg:"message goes here",
+              data:data,        // optional - data passed to the listener functions.
+              msgScope:[],      // array of message scopes
+              callback:function // optional - called immediately after publishing.
+              }){
       //implementation goes here
    } ,
-   subscribe: function(message,function,scope,messageScope){
+   subscribe:function({
+              msg:"message goes here",
+              listener:function, // function that is registered against the message.
+              msgScope:[],       // array of message scopes
+              context:this       // optional - Context with which the listener is called
+              callback:function  // optional - called after the subscription is over 
+              }){ 
       //implementation goes here
   }
  }
 ```
-`messageScope` can take values such as "core" , "module" , "app" etc. 
+`msgScope` can take values such as "core" , "module" , "app" etc. 
 * "core" will broadcast the message to all backend subscribers. 
 * "module" broadcasts to all the subscribers with that angular module. 
 * "app" broadcasts to all the frontend angular modules. 
@@ -24,18 +35,33 @@ pubSub = {
 ### Lets consider an example
 > For example, on the sidebar controller the user chooses to generate data through simulation. Now we want the frontend to show a notification asking the user to wait, so the message is passed to the frontend logic. Meanwhile the same message has to be heard by the `core` to start required processing.
 
-> Now we can achieve this my sending 2 messages. But as the complexity of the application increases, this is not a scalable solution. Hence the `messageScope`.
+> Now we can achieve this my sending 2 messages. But as the complexity of the application increases, this is not a scalable solution. Hence the `msgScope`.
 
 ```javascript
 
-var sub1 = pubSub.subscribe("request for generate simulated data",generate,Generator,"core"),
-sub2 = pubSub.subscribe("request for generate simulated data",updateView,Controller,"module");
+var sub1 = pubSub.subscribe({
+               msg:"request for generate simulated data",
+               listener:generate,
+               context:Generator,
+               msgScope:["core"]
+               }),
+sub2 = pubSub.subscribe({
+          msg:"request for generate simulated data",
+          listener:updateView,
+          context:Controller,
+          msgScope:["module"]
+          });
 
 //somewhere else in the code
 $("#button").on("click",function(){
-   // the last but one parameter has value "core/module"
-   // scopes are delimited using '/' . So message is heard by subscribers of scope "core" and 
+   // the last but one parameter has value ["core","module"]
+   // scopes are present in array. So message is heard by subscribers of scope "core" and 
    // "module" i.e. sub1 and sub2 respectively.
-   pubSub.publish("request for generate simulated data","binomialCoinToss","core/module",cb);
+   pubSub.publish({
+              msg:"request for generate simulated data",
+              data:"binomialCoinToss",
+              msgScope:["core","module"],
+              callback:cb
+              });
 });
 ```
