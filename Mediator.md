@@ -10,7 +10,7 @@ In our project, we need certain messages to be heard within the frontend scope a
 pubSub = {
    publish: function({
               msg:"message goes here",
-              data:data,        // optional - data passed to the listener functions.
+              data:data,        // optional - data passed to the listener functions as a second parameter
               msgScope:[],      // array of message scopes
               callback:function // optional - called immediately after publishing.
               }){
@@ -18,7 +18,7 @@ pubSub = {
    } ,
    subscribe:function({
               msg:"message goes here",
-              listener:function, // function that is registered against the message.
+              listener:function, // registered against the message, accepts msg and data as parameters
               msgScope:[],       // array of message scopes
               context:this       // optional - Context with which the listener is called
               callback:function  // optional - called after the subscription is over 
