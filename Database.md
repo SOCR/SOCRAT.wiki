@@ -26,3 +26,21 @@ _database.removeColumn(cname,tname)_
 _database.addListener(opts)_
 
 _database.destroy(tname)_
+
+_database.rows(tname)_
+
+_database.cols(tname)_
+
+_database.get(tname,col,row)_
+
+_database.exists(tname)_
+
+##### Query methods
+_database.query(tname)_
+
+_database.dense_query(tname)_
+
+_database.sparse_query(tname)_
+
+_database.where(tname)_
+
