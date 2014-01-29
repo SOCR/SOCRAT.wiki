@@ -1,0 +1,1 @@
+It keeps track of all projects created by users. Also the forks inside each project.
