@@ -1,5 +1,7 @@
-The central architecture of socr framework was conceptualized keeping one thing in mind - scalability. As JavaScript projects, if written without good thinking, tend to end up in spaghetti code. We wanted highly modular and well structured code: scaleApp design pattern fit this role perfectly.
-
 ### Design
-Nikolas zakas in his popular talk on [scalable Javascript](http://www.slideshare.net/nzakas/scalable-javascript-application-architecture), talks about the fundamentals required for creating such a scalable architecture.
-@flosse managed to code a [version](https://github.com/flosse/scaleApp) of zakas's architecture principles. We used this implementation extensively while creating our own version.
+The central architecture of SOCRAT was conceptualized keeping one thing in mind - scalability.
+
+[Nicholas C. Zakas](https://github.com/nzakas) in his popular talk ["Scalable JavaScript Application Architecture"](http://www.slideshare.net/nzakas/scalable-javascript-application-architecture), laid a foundation for creating scalable and maintainable [single-page application architectures](https://en.wikipedia.org/wiki/Single-page_application). His ideas were further extended by [Addy Osmani](https://github.com/addyosmani) in his article ["Patterns For Large-Scale JavaScript Application Architecture"](https://addyosmani.com/largescalejavascript/).
+[Markus Kohlhase](https://github.com/flosse) implemented [a small framework](https://github.com/flosse/scaleApp) based on a decoupled, event-driven architecture inspired by Zakas's ideas.
+
+SOCRAT in many core parts is based on these great works and further extends them. The resulting architecture is robust, very flexible, and easily scalable.
