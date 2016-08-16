@@ -1,0 +1,1 @@
+Core modules of SOCRAT are responsible for managing application-level processes, including other modules and their interactions.
