@@ -1,13 +1,155 @@
 `SOCRAT` is designed to be highly scalable. According to [large-scale architecture](https://github.com/SOCRedu/SOCRAT/wiki/Architecture) principles, each module implements standard structure. You can add a new module to `SOCRAT` in a few easy steps:
 
-### Module template
+## Module template
 
 Each module is represented by a collection of files, one file per `AngularJs` component, such as [module](https://docs.angularjs.org/guide/module), [controller](https://docs.angularjs.org/guide/controller), [directive](https://docs.angularjs.org/guide/directive), or [service](https://docs.angularjs.org/guide/services).
 These components are implemented as [CoffeeScript classes](http://coffeescript.org/#classes) in [CommonJs module format](https://webpack.github.io/docs/commonjs.html).
-`SOCRAT` provides base classes for different types of components, which can be used to create custom implementations.
-Let's create new analysis module, that will appear in main menu under `Tools` drop-down.
+`SOCRAT` provides base classes for different types of components, which can be used to create custom implementations via inheritance mechanism.
+Services, as well as controllers and directives, are represented by custom classes, which instances will be automatically created later, opposite to module configs, that create module instance from base class instead of inheriting from it.
 
-**Empty template**
+Let's create new instance of simple module, that doesn't have UI.
+
+###Simple Module Config
+
+We can start by creating a new directory `MyModule` under `scripts/analysis/` and create `MyModule.module.coffee` file inside:
+
+```coffeescript
+'use strict'
+# import module class
+Module = require 'scripts/BaseClasses/BaseModule.coffee'
+# export instance of new module
+module.exports = myModule = new Module
+  # module id for registration
+  id: 'socrat_analysis_mymodule'
+  # module components
+  components:
+    services:
+      'socrat_analysis_mymodule_initService': require 'scripts/analysis/MyModule/MyModuleInit.service.coffee'
+      'socrat_analysis_mymodule_msgService': require 'scripts/analysis/MyModule/MyModuleMsgService.service.coffee'
+      'socrat_analysis_mymodule_myService': require 'scripts/analysis/MyModule/MyModuleMyService.service.coffee'
+    runBlock: require 'scripts/analysis/MyModule/MyModuleRunBlock.run.coffee'
+```
+
+Here we can see that _module instance_ we created contains just a few key items. `id` is a string that makes it addressable by `SOCRAT`. `components` contains imports of all services (also, controllers and directives) and [run block](https://docs.angularjs.org/guide/module) of current module by referring to their implementations via `require` statement.
+
+First 2 services are required for any module to initialize and communicate. Let's take a closer look on their implementation.
+
+###Init Service
+
+Create `MyModuleInit.service.coffee`:
+
+```coffeescript
+'use strict'
+# import base init service class
+BaseModuleInitService = require 'scripts/BaseClasses/BaseModuleInitService.coffee'
+# export custom init service class
+module.exports = class MyModuleInitService extends BaseModuleInitService
+  # requires injection of message service as a dependency
+  @inject 'socrat_analysis_mymodule_msgService'
+  # entry point function:
+  initialize: ->
+    # this renaming is required for initialization!
+    @msgService = @socrat_analysis_mymodule_msgService
+    # required method call to initiate module messaging interface
+    @setMsgList()
+```
+
+As you can see it's easy to create Init Service _class_ based on already existing class that hides all necessary functions. Only thing we need to do is to provide a link to messaging service, which is a required dependency. To do that first we need to call base `@inject` method with message service id from module config. Then, in the standard `initialize` instance method we need to rename messaging service method to `@msgService`, such that base class methods can recognize and use it.
+
+As a next step we can look at how to implement messaging service which will allow our module to interact with `SOCRAT`.
+
+###Messaging Service
+
+To be able to send and receive data from `SOCRAT` every module has use messaging system. For that purpose it's required to have messaging service that provides `SOCRAT` with module-specific list of messages, so `Core modules` can correctly organize inter-module communications.
+
+Create `MyModuleMsgService.service.coffee` file:
+
+```coffeescript
+'use strict'
+# import base messaging module class
+BaseModuleMessageService = require 'scripts/BaseClasses/BaseModuleMessageService.coffee'
+# export custom messaging service class
+module.exports = class MyModuleMsgService extends BaseModuleMessageService
+  # required to define module message list
+  msgList:
+    outgoing: []
+    incoming: []
+    # required to be the same as module id
+    scope: ['socrat_analysis_mymodule']
+```
+
+Again, implementation is very easy since all necessary methods are already are in the base class. Strict requirements here are presence of `msgList` with `outgoing`, `incoming` (_both can be empty as long as defined_), and `scope` which should always contain a string that matches module `id` from module config file.
+
+Now we can create custom service that contains main logic of our module.
+
+###Custom Service
+
+Create `MyModuleMyService.service.coffee`:
+
+```coffeescript
+'use strict'
+# import base class for data service
+BaseService = require 'scripts/BaseClasses/BaseService.coffee'
+# export custom data service class 
+module.exports = class MyModuleMyService extends BaseService
+  initialize: () ->
+  showAlert: ->
+    alert 'True knowledge exists in knowing that you know nothing.'
+```
+
+This custom service simply defines a method that sends alert message to the screen.
+
+Now we need to create [run block](https://docs.angularjs.org/guide/module) to kickstart the module. _Note, that if module implements controllers and corresponding routing state, it doesn't require run block and is started via controllers instead (see example below)._
+
+###Run Block
+
+Create `MyModuleRunBlock.run.coffee`:
+
+```coffeescript
+'use strict'
+module.exports = class MyModuleRunBlock
+  constructor: (@module) ->
+  register: ->
+    @module.run @myModuleRunBlock()
+  myModuleRunBlock: ->
+    runBlock = (socrat_analysis_mymodule_myService) ->
+      socrat_analysis_mymodule_myService.showAlert()
+    # inject dependencies for run block
+    runBlock.$inject = ['socrat_analysis_mymodule_myService']
+    runBlock
+```
+
+Run block file implements a class with an empty constructor, required `register` function, and custom run block function that calls `showAlert` method of our custom service, that is injected as a dependency.
+
+**That's it!** In 5 simple files under 10 lines of code each, our custom module is fully functional and is ready to be added to `SOCRAT` infrastructure.
+
+###Adding Module to SOCRAT
+
+First, open `src/scripts/Socrat/SocratModuleList.coffee` and edit the class `SocratModuleList` by adding path to your module config to the `analysis` list, e.g.:
+
+```coffeescript
+  analysis: [
+    # ... already existing objects are here ...
+    require 'scripts/Database/Database.module.coffee'
+  ,
+    require 'scripts/analysis/MyModule/MyModule.module.coffee'
+  ,
+    Tools: [
+      require 'scripts/analysis/tools/My/Cluster.module.coffee'
+    ]
+```
+
+This will add module config to global config, so `SOCRAT` is aware of it.
+
+
+Now `SOCRAT` is ready to be started with your new module. Go ahead and try it!
+___
+___
+
+Let's create new instance of more complicated analysis module, that will appear in main menu under `Tools` drop-down. `state` is used to add a new state to [routing system](https://angular-ui.github.io/ui-router/), identified by corresponding `url` and providing [Jade templates](http://jade-lang.com/) with module UI.
+
+
+**Extended Module Config**
 
 We can start by creating a new directory `MyModule` under `scripts/analysis/tools` and create `MyModule.module.coffee` file inside:
 
@@ -40,103 +182,66 @@ module.exports = myModule = new Module
     sidebarTemplate: require 'partials/analysis/tools/MyModule/sidebar.jade'
 ```
 
-Here we can see that module instance contains few key components. `id` is a string that makes it addressable by `SOCRAT`. `components` enlists all services, controllers, and directives of current module referring to their implementations via `require` statement. `state` is used to add a new state to [routing system](https://angular-ui.github.io/ui-router/), identified by corresponding `url` and providing [Jade templates](http://jade-lang.com/) with module UI.
-
-First 2 services are required for any module to initialize. Let's take a closer look on their implementation.
-
-**Init Service**
-
-Create `MyModuleInit.service.coffee`:
+Only thing left is to define messages that our module will send and listen to.
+Edit `MyModuleMsgService.service.coffee` file:
 
 ```coffeescript
 'use strict'
-# import base service class
-BaseModuleInitService = require 'scripts/BaseClasses/BaseModuleInitService.coffee'
-# export custom service class
-module.exports = class MyModuleInitService extends BaseModuleInitService
-  # requires message service as a dependency
-  @inject 'socrat_analysis_mymodule_msgService'
-  # entry point function:
-  initialize: ->
-    # this renaming is required for initialization!
-    @msgService = @socrat_analysis_mymodule_msgService
-    # required method call to initiate module messaging interface
-    @setMsgList()
+# import base messaging module class
+BaseModuleMessageService = require 'scripts/BaseClasses/BaseModuleMessageService.coffee'
+# export custom messaging service class
+module.exports = class MyModuleMsgService extends BaseModuleMessageService
+  # define module message list
+  msgList:
+    outgoing: ['mymodule:getData']
+    incoming: ['mymodule:receiveData']
+    # required to be the same as module id
+    scope: ['socrat_analysis_mymodule']
 ```
 
-As you can see it's easy to create Init Service based on already existing class that hides all necessary functions. Only thing we need to do is to provide a link to messaging service, which is a required dependency. Note, that whatever you name your module messaging service, it has to be renamed in the `initialize` method to `@msgService`.
+Additionally, `SOCRAT` provides a convenience base service class to simplify requesting data inside a module. It can also be created in few lines of code.
 
-As a next step we can look how to implement messaging service which will allow our module to interact with `SOCRAT`.
+###Data Service
 
-
-Every module have it's own `config` block which is started at the stage of module initialization. Services, providers from `ng` module (such as `$http`, `$resource`) can be injected in `config`. Note, that services, providers in this module **cannot** be injected in the `config` block, because it's run before their initialization.
+Create `MyModuleDataService.service.coffee`:
 
 ```coffeescript
-.config([
-  () ->
-    console.log "config block of myModule module"
-])
+'use strict'
+# import base class for data service
+BaseModuleDataService = require 'scripts/BaseClasses/BaseModuleDataService.coffee'
+# export custom data service class 
+module.exports = class MyModuleDataService extends BaseModuleDataService
+  # requires injection of $q and message service
+  @inject '$q', 'socrat_analysis_mymodule_msgService'
+  # requires renaming message service injection to @msgService
+  initialize: () ->
+    @msgManager = @socrat_analysis_cluster_msgService
+    # indication of default messages for requesting and receiving data from SOCRAT
+    @getDataRequest = @msgManager.getMsgList().outgoing[0]
+    @getDataResponse = @msgManager.getMsgList().incoming[0]
 ```
-**Event Manager**
 
-This is another essential module component. Every module has to have a `MODULE_NAMEEventMngr()` service which provides messaging with core
+Code is very similar to previous services and includes already familiar `initialize` instance method with renaming of messaging service. It also requires to identify which messages from `msgList` of `MyModuleMsgService` should be used to request and receive data from `SOCRAT`.
+___
+
+Then, open `src/scripts/Socrat/ScoratMessageMap.coffee` and and edit the class `SocratMessageMap` by adding two message redirection paths to `@_msgMap`:
 
 ```coffeescript
-.service('myModuleEventMngr', [
-  () ->
-    sb = null
-
-    msgList =
-      outcome: ['outcomeMsg']
-      income: ['incomeMsg']
-      scope: ['myModule']
-
-    eventManager = (msg, data) ->
-      # here goes implementation of inner listener
-
-    setSb: (_sb) ->
-      return false if _sb is undefined
-      sb = _sb
-
-    getMsgList: () ->
-      msgList
-
-    listenToIncomeEvents: () ->
-      console.log 'subscribed for ' + msgList.income[0]
-      sb.subscribe
-        msg: msgList.income[0]
-        listener: eventManager
-        msgScope: msgList.scope
-
-    sum: sum
-])
+module.exports = class SocratMessageMap
+  constructor: () ->
+    @_msgMap = [
+      # ... already existing objects are here ...
+    ,
+      msgFrom: 'mymodule:getData'
+      scopeFrom: ['socrat_analysis_mymodule']
+      msgTo: 'database:getData'
+      scopeTo: ['socrat_analysis_database']
+    ,
+      msgFrom: 'database:receiveData'
+      scopeFrom: ['socrat_analysis_database']
+      msgTo: 'mymodule:receiveData'
+      scopeTo: ['socrat_analysis_mymodule']
+    ]
 ```
 
-**Factory**
-
-Module initialization is handled by the Core module of the Framework by invoking the Angular factory of the same name. For example, `app.myModule` module has to have `myModule` factory. Factory takes Sandbox object `sb` as a parameter. Factory returns an object containing methods `init()` and `destroy()` and message list `msgList`. In the `init()` method module subscribes for messages from it's own components (communication within the module).
-
-```coffeescript
-.factory('myModule', [
-  # Factory has Event Manager as a dependency
-  'myModuleEventMngr'
-  (myModuleEventMngr) ->
-    # Sandbox is used in Event Manager for communications
-    (sb) ->
-
-      # List of messages is retrieved from Event Manager
-      msgList = myModuleEventMngr.getMsgList()
-      myModuleEventMngr.setSb sb unless !sb?
-
-      # This method invoked on module initialization
-      init: (opt) ->
-        console.log 'myModule init invoked'
-        myModuleEventMngr.listenToIncomeEvents()
-
-      # This method invoked on module destruction
-      destroy: () ->
-
-      # Return list of messages to Core
-      msgList: msgList
-])
-```
+This will tell `SOCRAT` to correctly redirect requests from our module to database. It is needed because both our custom module and database module are unaware of each other's existence and we need to provide `Core modules` information on how to organize communication between them.
