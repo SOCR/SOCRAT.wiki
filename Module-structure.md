@@ -94,7 +94,7 @@ BaseService = require 'scripts/BaseClasses/BaseService.coffee'
 module.exports = class MyModuleMyService extends BaseService
   initialize: () ->
   showAlert: ->
-    alert 'True knowledge exists in knowing that you know nothing.'
+    alert 'I pray Thee, O Developer, that I may be beautiful within.'
 ```
 
 This custom service simply defines a method that sends alert message to the screen.
