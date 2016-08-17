@@ -142,16 +142,13 @@ First, open `src/scripts/Socrat/SocratModuleList.coffee` and edit the class `Soc
 This will add module config to global config, so `SOCRAT` is aware of it.
 
 
-Now `SOCRAT` is ready to be started with your new module. Go ahead and try it!
+Now `SOCRAT` is ready to be started with your new module. **Go ahead and try it!**
 ___
-___
-
-Let's create new instance of more complicated analysis module, that will appear in main menu under `Tools` drop-down. `state` is used to add a new state to [routing system](https://angular-ui.github.io/ui-router/), identified by corresponding `url` and providing [Jade templates](http://jade-lang.com/) with module UI.
-
+Although it looks like an overkill to implement such a simple module, this structure is important to build real-world modules that can represent small applications by themselves. Now we can add more functionality to our example to demonstrate how it can work with data, implement UI, and appear in main menu under `Tools` drop-down.
 
 **Extended Module Config**
 
-We can start by creating a new directory `MyModule` under `scripts/analysis/tools` and create `MyModule.module.coffee` file inside:
+Let's start with editing our module config by adding one more service, controllers, and directive:
 
 ```coffeescript
 'use strict'
@@ -182,28 +179,11 @@ module.exports = myModule = new Module
     sidebarTemplate: require 'partials/analysis/tools/MyModule/sidebar.jade'
 ```
 
-Only thing left is to define messages that our module will send and listen to.
-Edit `MyModuleMsgService.service.coffee` file:
-
-```coffeescript
-'use strict'
-# import base messaging module class
-BaseModuleMessageService = require 'scripts/BaseClasses/BaseModuleMessageService.coffee'
-# export custom messaging service class
-module.exports = class MyModuleMsgService extends BaseModuleMessageService
-  # define module message list
-  msgList:
-    outgoing: ['mymodule:getData']
-    incoming: ['mymodule:receiveData']
-    # required to be the same as module id
-    scope: ['socrat_analysis_mymodule']
-```
-
-Additionally, `SOCRAT` provides a convenience base service class to simplify requesting data inside a module. It can also be created in few lines of code.
+Biggest change here that we add new field to the config. `state` is used to add a new state to [routing system](https://angular-ui.github.io/ui-router/), identified by corresponding `url`, providing `name` that will be used in the `SOCRAT` main menu and [Jade templates](http://jade-lang.com/) with module UI. Both templates have corresponding controllers, to which we will come back later. Just notice that we don't need `runBlock` anymore. Right now, let's take a look at the new service.
 
 ###Data Service
 
-Create `MyModuleDataService.service.coffee`:
+`SOCRAT` provides a convenience base service class to simplify requesting data inside a module. It can also be created in few lines of code. Create `MyModuleDataService.service.coffee`:
 
 ```coffeescript
 'use strict'
@@ -221,10 +201,23 @@ module.exports = class MyModuleDataService extends BaseModuleDataService
     @getDataResponse = @msgManager.getMsgList().incoming[0]
 ```
 
-Code is very similar to previous services and includes already familiar `initialize` instance method with renaming of messaging service. It also requires to identify which messages from `msgList` of `MyModuleMsgService` should be used to request and receive data from `SOCRAT`.
-___
+Code is very similar to previous services and includes already familiar `initialize` instance method with renaming of messaging service. It also requires to identify which messages from `msgList` of `MyModuleMsgService` should be used to request and receive data from `SOCRAT`. In order to do that first we need let's add messages to `MyModuleMsgService`:
 
-Then, open `src/scripts/Socrat/ScoratMessageMap.coffee` and and edit the class `SocratMessageMap` by adding two message redirection paths to `@_msgMap`:
+```coffeescript
+'use strict'
+# import base messaging module class
+BaseModuleMessageService = require 'scripts/BaseClasses/BaseModuleMessageService.coffee'
+# export custom messaging service class
+module.exports = class MyModuleMsgService extends BaseModuleMessageService
+  # define module message list
+  msgList:
+    outgoing: ['mymodule:getData']
+    incoming: ['mymodule:receiveData']
+    # required to be the same as module id
+    scope: ['socrat_analysis_mymodule']
+```
+
+Now both `MyModuleMsgService` and `MyModuleDataService` have access to messages that they can use to communicate with `SOCRAT`, e.g. request data from database. To do that happen open `src/scripts/Socrat/ScoratMessageMap.coffee` and and edit the class `SocratMessageMap` by adding two message redirection paths to `@_msgMap`:
 
 ```coffeescript
 module.exports = class SocratMessageMap
@@ -245,3 +238,9 @@ module.exports = class SocratMessageMap
 ```
 
 This will tell `SOCRAT` to correctly redirect requests from our module to database. It is needed because both our custom module and database module are unaware of each other's existence and we need to provide `Core modules` information on how to organize communication between them.
+
+Next, we move onto creating controller and their corresponding `Jade` templates. `SOCRAT` by default splits working area of application into 2 parts: `sidebar`, where modules should locate their UI controls, and `mainArea`, which serves as container for main module content: visualizations, tables, etc. We will start with `sidebar`.
+
+### Sidebar Controller
+
+TODO: finish writing
