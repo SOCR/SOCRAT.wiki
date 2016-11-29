@@ -1,5 +1,7 @@
 __It is a list of technologies, that we widely use to develop web applications at [SOCR](http://socr.umich.edu/), and tutorials to learn how to start using them.__
 
+Before stating with any web development, it's important to understand [the technology behind modern browsers](How Browsers Work: Behind the scenes of modern web browsers).
+
 __*List of contents:*__
 
 * [[Git and GitHub|https://github.com/SOCR/SOCRAT/wiki/Web-development-guides#git-and-github]]
