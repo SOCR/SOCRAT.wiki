@@ -1,5 +1,3 @@
-# Web development guides 
-
 __It is a list of technologies, that we widely use to develop web applications at [SOCR](http://socr.umich.edu/), and tutorials to learn how to start using them.__
 
 __*List of contents:*__
