@@ -1,5 +1,20 @@
 `SOCRAT` is designed to be highly scalable. According to [large-scale architecture](https://github.com/SOCRedu/SOCRAT/wiki/Architecture) principles, each module implements standard structure. You can add a new module to `SOCRAT` in a few easy steps:
 
+[Module template](#module-template):
+* [Simple module config](#simple-module-config)
+* [Init Service](#init-service)
+* [Messaging service](#messaging-service)
+* [Custom service](#custom-service)
+* [Run block](#run-block)
+* [Adding module to SOCRAT](#adding-module-to-socrat)
+* [Extended module config](#extended-module-config)
+* [Data service](#data-service)
+* [Sidebar controller and template](#sidebar-controller-and-template)
+* [Main controller and template](#main-controller-and-template)
+* [Custom directive](#custom-directive)
+
+### Custom Directive
+
 ## Module template
 
 Each module is represented by a collection of files, one file per `AngularJs` component, such as [module](https://docs.angularjs.org/guide/module), [controller](https://docs.angularjs.org/guide/controller), [directive](https://docs.angularjs.org/guide/directive), or [service](https://docs.angularjs.org/guide/services).
@@ -9,7 +24,7 @@ Services, as well as controllers and directives, are represented by custom class
 
 Let's create new instance of simple module, that doesn't have UI.
 
-### Simple Module Config
+### Simple module config
 
 We can start by creating a new directory `MyModule` under `scripts/analysis/` and create `MyModule.module.coffee` file inside:
 
@@ -58,7 +73,7 @@ As you can see it's easy to create Init Service _class_ based on already existin
 
 As a next step we can look at how to implement messaging service which will allow our module to interact with `SOCRAT`.
 
-### Messaging Service
+### Messaging service
 
 To be able to send and receive data from `SOCRAT` every module has use messaging system. For that purpose it's required to have messaging service that provides `SOCRAT` with module-specific list of messages, so `Core modules` can correctly organize inter-module communications.
 
@@ -82,7 +97,7 @@ Again, implementation is very easy since all necessary methods are already are i
 
 Now we can create custom service that contains main logic of our module.
 
-### Custom Service
+### Custom service
 
 Create `MyModuleMyService.service.coffee`:
 
@@ -101,7 +116,7 @@ This custom service simply defines a method that sends alert message to the scre
 
 Now we need to create [run block](https://docs.angularjs.org/guide/module) to kickstart the module. _Note, that if module implements controllers and corresponding routing state, it doesn't require run block and is started via controllers instead (see example below)._
 
-### Run Block
+### Run block
 
 Create `MyModuleRunBlock.run.coffee`:
 
@@ -123,7 +138,7 @@ Run block file implements a class with an empty constructor, required `register`
 
 **That's it!** In 5 simple files under 10 lines of code each, our custom module is fully functional and is ready to be added to `SOCRAT` infrastructure.
 
-### Adding Module to SOCRAT
+### Adding module to SOCRAT
 
 First, open `src/scripts/Socrat/SocratModuleList.coffee` and edit the class `SocratModuleList` by adding path to your module config to the `analysis` list, e.g.:
 
@@ -146,7 +161,7 @@ Now `SOCRAT` is ready to be started with your new module. **Go ahead and try it!
 ___
 Although it looks like an overkill to implement such a simple module, this structure is important to build real-world modules that can represent small applications by themselves. Now we can add more functionality to our example to demonstrate how it can work with data, implement UI, and appear in main menu under `Tools` drop-down.
 
-**Extended Module Config**
+**Extended module config**
 
 Let's start with editing our module config by adding one more service, controllers, and directive:
 
@@ -181,7 +196,7 @@ module.exports = myModule = new Module
 
 Biggest change here that we add new field to the config. `state` is used to add a new state to [routing system](https://angular-ui.github.io/ui-router/), identified by corresponding `url`, providing `name` that will be used in the `SOCRAT` main menu and [Jade templates](http://jade-lang.com/) with module UI. Both templates have corresponding controllers, to which we will come back later. Just notice that we don't need `runBlock` anymore. Right now, let's take a look at the new service.
 
-### Data Service
+### Data service
 
 `SOCRAT` provides a convenience base service class to simplify requesting data inside a module. It can also be created in few lines of code. Create `MyModuleDataService.service.coffee`:
 
@@ -241,10 +256,10 @@ This will tell `SOCRAT` to correctly redirect requests from our module to databa
 
 Next, we move onto creating controller and their corresponding `Jade` templates. `SOCRAT` by default splits working area of application into 2 parts: `sidebar`, where modules should locate their UI controls, and `mainArea`, which serves as container for main module content: visualizations, tables, etc. We will start with `sidebar`.
 
-### Sidebar Controller and Template
+### Sidebar controller and template
 
-### Main Controller and Template
+### Main controller and template
 
-### Custom Directive
+### Custom directive
 
 TODO: finish writing
