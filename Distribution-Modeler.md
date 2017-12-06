@@ -17,7 +17,7 @@ At a high level, the project consists of 5 parts.
 
 3. Graphical Component: ModelerViz.directive.coffee 
 
-* File handles all of the graphing for the the charts + model data. It is imported into the main jade file.
+* File handles all of the graphing for the the charts + model data. It is imported into the main jade file. Uses d3.js to add graph.
 
 4. Router Component: ModelerRouter.service.coffee
 
