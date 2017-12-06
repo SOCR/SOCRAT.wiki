@@ -46,7 +46,14 @@ Member Variables: Name and parameters involved in creating model distribution
 
 ```
 
-* Member functions: Include, getName, getParams, getChartData, setParams, PDF, CDF, and general Distribution Calculator 
+* Member functions: Include:
+ getName: returns name of the distribution
+ getParams: returns models current distribution parameters
+ getChartData: returns the model data by calling get"PDF"points
+ setParams: updates the models current distribution parameters from the Main Controller (UI).
+ PDF: Distributions Probability Density Function
+ CDF: Cumulative Distribution Function (these can be found on wikipedia)
+ get"PDF"Points: creates and array of [{x:, y:} , {x:, y:}] data on interval based off of the PDF function of the dataset 
 ```
   getName: () ->
     return @name
