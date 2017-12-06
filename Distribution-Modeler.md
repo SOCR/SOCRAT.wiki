@@ -115,3 +115,16 @@ Member Variables: Name and parameters involved in creating model distribution
 ```
 @models = [@Normal, @Laplace, @ChiSquared, @MaxwellBoltzman, @LogNormal, @Cauchy, @Exponential]
 ```
+
+5. Lastly, add the distribution to the DistList.service.coffee so the model appears in the SideBar.
+
+```
+   name: 'Normal'
+      value: 0
+      x: ['integer', 'number', 'string']
+      y: false
+      z: false
+      message: "This class models a normal distribution fitting curve to the dataset"
+      xLabel: "Add x"
+```
+
