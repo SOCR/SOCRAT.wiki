@@ -19,9 +19,12 @@ At a high level, the project consists of 5 parts.
 
 * File handles all of the graphing for the the charts + model data. It is imported into the main jade file.
 
-4. Router Component:
+4. Router Component: ModelerRouter.service.coffee
+*Works as a single point of access for the main controller to interact with the distributions. Main controller only has to call each function with the distribution name and router figures out which distribution to use.
 
-5. Distributions:
+5. Distributions: ModelerDistributionNormal.service.coffee (manyMore)
+*Implementation of the algorithms required to generate the model data. Each one has the API (functions) that are requested by the router.
+*ModelerGetParams.service.coffee: many helper functions used in calculation, also extract parameters from dataset.
 
 
 
