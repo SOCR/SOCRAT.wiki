@@ -6,6 +6,23 @@ Distribution Modeler Module plots the density distribution histogram graph with 
 # Project Structure:
 The project has many moving pieces and might seem a little overwhelming at first. Thankfully, the artists of Jake and Tem have created this lovely diagram to help visualize the project structure and understand how the Angular project works.
 
+At a high level, the project consists of 5 parts.
+<picture>
+
+(The front/back end is not really a client side / server side relationship. With angular, the jade file and controller use two way binding to interact. At the top of the jade file, you import the controller, which provides with access to all of its functions and variables. While your not really making a traditional "back end" call, the analogy of a front-end backend service (we found) is an easier way to imagine how it works.) It uses the Model View Controller design methodology (MV).
+
+1. Front End Component: Main.Jade/ Sidebar.jade
+
+2. Back End Component: Main.controller.coffee , Main.controller.coffee 
+
+3. Graphical Component: ModelerViz.directive.coffee 
+
+* File handles all of the graphing for the the charts + model data. It is imported into the main jade file.
+
+4.
+
+
+
 
 
 
