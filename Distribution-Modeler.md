@@ -19,7 +19,9 @@ At a high level, the project consists of 5 parts.
 
 * File handles all of the graphing for the the charts + model data. It is imported into the main jade file.
 
-4.
+4. Router Component:
+
+5. Distributions:
 
 
 
