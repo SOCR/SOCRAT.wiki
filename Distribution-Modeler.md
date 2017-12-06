@@ -100,3 +100,18 @@ Member Variables: Name and parameters involved in creating model distribution
 ```
  'socrat_modeler_distribution_Normal': require 'scripts/analysis/tools/Modeler/ModelerDistributionNormal.service.coffee'
 ``` 
+
+4. Import the new distribution into the router page ModelerRouter.service.coffe, add it to the available models list.
+* Inject the file name
+```
+ 'socrat_modeler_distribution_normal',
+```
+* Initialize the distribution
+```
+@Normal = @socrat_modeler_distribution_normal
+```
+*Add to available models
+
+```
+@models = [@Normal, @Laplace, @ChiSquared, @MaxwellBoltzman, @LogNormal, @Cauchy, @Exponential]
+```
