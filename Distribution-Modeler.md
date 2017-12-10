@@ -152,3 +152,12 @@ Member Variables: Name and parameters involved in creating model distribution
       xLabel: "Add x"
 ```
 
+
+## Structure of Distribution API/ Implementation
+
+
+## How to Implement Dynamic Sliders
+
+
+
+## Current Issues / Future Work
