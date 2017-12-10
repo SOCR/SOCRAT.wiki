@@ -161,3 +161,6 @@ Member Variables: Name and parameters involved in creating model distribution
 
 
 ## Current Issues / Future Work
+* Dynamic Y Range using quantile function
+* Slider range/ step values
+
