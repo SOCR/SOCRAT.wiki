@@ -157,6 +157,30 @@ Member Variables: Name and parameters involved in creating model distribution
 
 
 ## How to Implement Dynamic Sliders
+This part shows you how to add Dynamic Sliders. To add dynamic slider, you need to add the slider element in the DOM, particularly in the ```app/partials/analysis/tools/modeler/main.jade``` document. Fro example: Normal distribution Mean slider is added as following:
+
+```          .row.form-inline
+            label
+              span.glyphicon.glyphicon-question-sign(
+              aria-hidden="true"
+              uib-tooltip="Mean of the dataset"
+              tooltip-placement="left"
+              ) &nbsp;
+              | μ
+              sub 1
+              | &nbsp;
+              input.form-control.input-sm.flat(
+              string-to-number
+              ng-model="mainArea.NormalMean"
+              ng-click="mainArea.NormalSync()"
+              ng-keypress ="mainArea.NormalPress($event)"
+              ng-disabled="mainArea.deployed"
+              type="number"
+              step="0.001"
+              name='NormalMean'
+              )
+            #NormalMean
+``` 
 
 
 
