@@ -157,7 +157,7 @@ Member Variables: Name and parameters involved in creating model distribution
 
 
 ## How to Implement Dynamic Sliders
-This part shows you how to add Dynamic Sliders. To add dynamic slider, you need to add the slider element in the DOM, particularly in the ```app/partials/analysis/tools/modeler/main.jade``` document. Fro example: Normal distribution Mean slider is added as following:
+This part shows how to add Dynamic Sliders. To add dynamic slider, one need to add the slider element in the DOM, particularly in the ```app/partials/analysis/tools/modeler/main.jade``` document. For example: Normal distribution Mean slider is added as following:
 
 ```          .row.form-inline
             label
@@ -181,7 +181,7 @@ This part shows you how to add Dynamic Sliders. To add dynamic slider, you need 
               )
             #NormalMean
 ``` 
-
+This creates slider element and makes the two way binding. Functions need to implement: ```NormalSync(), NormalPress($event)``` in the ModelerMainController.
 
 
 ## Current Issues / Future Work
