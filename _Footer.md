@@ -1,1 +1,1 @@
-[The Statistics Online Computational Resource (SOCR)](http://socr.umich.edu/), 2017
+[The Statistics Online Computational Resource (SOCR)](http://socr.umich.edu/), 2018
