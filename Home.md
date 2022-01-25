@@ -1,6 +1,6 @@
 # Welcome to the SOCRAT wiki!
 
-## Contributors:
+## Current Contributors:
 
 - Peijing Li `peijli@umich.edu`
 - Jiarui Liu `ljrjerry@umich.edu`
